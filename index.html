@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STL Neurodiverse Creatives</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: #111; font-family: Arial, sans-serif; text-align: center; }
+header { padding: 28px 16px 12px; }
+h1 { font-size: clamp(1.5rem, 4vw, 2.3rem); margin: 0; }
+main { max-width: 760px; margin: auto; padding: 16px; }
+.carousel { position: relative; }
+.stage { max-width: 500px; margin: auto; aspect-ratio: 1087 / 1407; background: #fff; border: 1px solid #ddd; border-radius: 12px; overflow: hidden; touch-action: pan-y; }
+.slide { height: 100%; }
+.slide img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.placeholder { height: 100%; display: grid; place-content: center; padding: 24px; background: #f5f5f5; }
+.controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 16px; }
+button { font: inherit; cursor: pointer; color: #111; background: white; border: 2px solid #111; min-width: 48px; min-height: 48px; border-radius: 50%; }
+button:hover { background: #eee; }
+button:focus-visible, .carousel:focus-visible { outline: 3px solid #2459b8; outline-offset: 4px; }
+.arrow { font-size: 1.6rem; }
+.dots { display: flex; justify-content: center; flex-wrap: wrap; margin: 8px auto; }
+.dot { border: 0; background: transparent; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.dot::after { content: ''; width: 12px; height: 12px; border: 2px solid #111; border-radius: 50%; }
+.dot[aria-current="true"]::after { background: #111; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+[hidden] { display: none !important; }
+footer { padding: 20px; font-size: .9rem; }
+.site-logo { display: block; width: min(80%, 320px); height: auto; margin: 0 auto 16px; object-fit: contain; }
+.logo-placeholder { width: min(80%, 320px); min-height: 90px; margin: 0 auto 16px; border: 2px dashed #777; display: grid; place-items: center; }
+.logo-placeholder[hidden], .site-logo[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <!-- Upload your logo as logo.png in the same folder as index.html. -->
+  <img class="site-logo" src="logo.png" alt="" hidden onload="this.hidden=false; document.getElementById('logo-placeholder').hidden=true;" onerror="this.hidden=true; document.getElementById('logo-placeholder').hidden=false;">
+  <div class="logo-placeholder" id="logo-placeholder" aria-hidden="true">Logo goes here</div>
+  <h1>STL Neurodiverse Creatives</h1>
+</header>
+<main>
+<section class="carousel" aria-roledescription="carousel" aria-label="About our community" tabindex="0">
+<div class="stage" id="stage"></div>
+<div class="controls">
+<button class="arrow" id="prev" aria-label="Previous slide">&#8592;</button>
+<span id="counter" aria-hidden="true"></span>
+<button class="arrow" id="next" aria-label="Next slide">&#8594;</button>
+</div>
+<div class="dots" id="dots" role="group" aria-label="Choose a slide"></div>
+<p class="sr-only" id="announcement" aria-live="polite" aria-atomic="true"></p>
+<noscript>Please enable JavaScript to view the carousel.</noscript>
+</section>
+</main>
+<footer>STL Neurodiverse Creatives</footer>
+<script>
+// Add your future images here. Replace an empty src with a filename,
+// and update its title and alt text to describe the new image.
+const slides = [
+ {src:'37405.jpg', title:'Who we are', alt:'Who we are. A developing community initiative connecting neurodivergent, disabled, alternative, and unconventional creatives throughout the St. Louis area.'},
+ {src:'37404.jpg', title:'Our Mission', alt:'Our Mission. We’re here to support our growing community of creatives centered around connection, artistic expression, career development, accessibility, empowerment, and community-building.'},
+ {src:'37406.jpg', title:'Our Vision', alt:'Our Vision. Our goal is to create opportunities for creatives to meet one another, collaborate, develop their skills, grow their careers, share their work, empowerment, build confidence, and create meaningful community experiences.'},
+ {src:'37407.jpg', title:'Events and activities', alt:'Some of our events and activities include: Art exhibitions and artist showcases; Creative workshops and hands-on art experiences; Artist networking and career-development events; Panels, discussions, and educational programming; Performance and interdisciplinary art events; Community meetups and creative gatherings; Accessibility and disability-awareness programming; Larger collaborative community events and showcases.'},
+ {src:'', title:'Coming soon', alt:''},
+ {src:'', title:'Coming soon', alt:''},
+ {src:'', title:'Coming soon', alt:''}
+];
+const stage = document.getElementById('stage');
+const dots = document.getElementById('dots');
+let current = 0;
+slides.forEach((slide, i) => {
+ const panel = document.createElement('div');
+ panel.className = 'slide';
+ panel.setAttribute('role','group');
+ panel.setAttribute('aria-roledescription','slide');
+ panel.setAttribute('aria-label', `${i+1} of ${slides.length}: ${slide.title}`);
+ if (slide.src) {
+  const img = document.createElement('img');
+  img.src = slide.src; img.alt = slide.alt;
+  img.addEventListener('error', () => { const fallback = document.createElement('p'); fallback.textContent = slide.alt; panel.replaceChildren(fallback); });
+  panel.append(img);
+ } else {
+  const placeholder = document.createElement('div');
+  placeholder.className = 'placeholder'; placeholder.textContent = slide.title;
+  panel.append(placeholder);
+ }
+ stage.append(panel);
+ const dot = document.createElement('button');
+ dot.className = 'dot'; dot.setAttribute('aria-label', `Slide ${i+1}: ${slide.title}`);
+ dot.addEventListener('click', () => show(i)); dots.append(dot);
+});
+function show(index, announce = true) {
+ current = (index + slides.length) % slides.length;
+ [...stage.children].forEach((panel,i) => panel.hidden = i !== current);
+ [...dots.children].forEach((dot,i) => dot.setAttribute('aria-current', i === current ? 'true' : 'false'));
+ document.getElementById('counter').textContent = `${current+1} / ${slides.length}`;
+ if (announce) document.getElementById('announcement').textContent = `Slide ${current+1} of ${slides.length}. ${slides[current].alt || slides[current].title}`;
+}
+document.getElementById('prev').addEventListener('click', () => show(current-1));
+document.getElementById('next').addEventListener('click', () => show(current+1));
+document.querySelector('.carousel').addEventListener('keydown', e => {
+ if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); show(current + (e.key === 'ArrowLeft' ? -1 : 1)); }
+});
+let startX, startY;
+stage.addEventListener('touchstart', e => { startX=e.changedTouches[0].clientX; startY=e.changedTouches[0].clientY; }, {passive:true});
+stage.addEventListener('touchend', e => { const dx=e.changedTouches[0].clientX-startX, dy=e.changedTouches[0].clientY-startY; if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)) show(current+(dx<0?1:-1)); }, {passive:true});
+show(0,false);
+</script>
+</body>
+</html>
