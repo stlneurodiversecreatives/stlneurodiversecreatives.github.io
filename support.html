@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Support the Artists | STLNC</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fafafa;color:#171717;font:1rem/1.6 system-ui,sans-serif}header,main,footer{max-width:680px;margin:auto;padding:24px}header,footer{text-align:center}header img{width:min(240px,80%);height:auto}a{color:inherit}nav a{display:inline-block;padding:12px}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.2;margin:0} .intro{text-align:center;margin-bottom:30px}.artist{background:white;border:1px solid #ccc;border-radius:16px;padding:20px;margin:16px 0}.identity{display:flex;align-items:center;gap:16px}.avatar{width:72px;height:72px;flex:none;border-radius:50%;object-fit:cover;background:#eee;display:grid;place-items:center;font-size:24px}h2{font-size:1.25rem;margin:0;overflow-wrap:anywhere}.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.links a{flex:1 1 125px;text-align:center;color:white;background:#222;border-radius:8px;padding:12px;text-decoration:none;font-weight:650;min-height:48px}.links a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #222;outline-offset:4px}.pending{color:#555;margin-bottom:0}footer{font-size:.9rem} @media(max-width:360px){main,header,footer{padding:16px}.artist{padding:14px}}
+</style></head><body><header><img src="logo.png" alt="STL Neurodiverse Creatives" onerror="this.hidden=true"><p>STL Neurodiverse Creatives</p><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="support.html" aria-current="page">Support the Artists</a></nav></header><main><div class="intro"><h1>Support the Artists</h1><p>Enjoying tonight’s performances? Show some love to the artists who made this experience possible.</p><p>Choose an artist below to support them directly through their preferred payment platform.</p></div><div id="artists"></div><noscript>Please enable JavaScript to view artist payment links.</noscript></main><footer>Support independent artists. Support local creativity.</footer><script>
+// EDIT HERE: replace names, add optional image filenames and paste full payment URLs.
+// Copy an artist entry to add more artists. Empty payment links are hidden.
+const artists = [
+  {name:'Artist Name 1', photo:'', paypal:'', cashapp:'', venmo:'', otherLabel:'Other', other:''},
+  {name:'Artist Name 2', photo:'', paypal:'', cashapp:'', venmo:'', otherLabel:'Other', other:''},
+  {name:'Artist Name 3', photo:'', paypal:'', cashapp:'', venmo:'', otherLabel:'Other', other:''},
+  {name:'Artist Name 4', photo:'', paypal:'', cashapp:'', venmo:'', otherLabel:'Other', other:''},
+  {name:'Artist Name 5', photo:'', paypal:'', cashapp:'', venmo:'', otherLabel:'Other', other:''},
+  {name:'Artist Name 6', photo:'', paypal:'', cashapp:'', venmo:'', otherLabel:'Other', other:''}
+];
+const root=document.getElementById('artists');
+for(const artist of artists){
+ const card=document.createElement('section');card.className='artist';
+ const identity=document.createElement('div');identity.className='identity';
+ const avatar=document.createElement('span');avatar.className='avatar';avatar.setAttribute('aria-hidden','true');avatar.textContent=artist.name.trim().charAt(0).toUpperCase();identity.append(avatar);
+ if(artist.photo){const img=document.createElement('img');img.className='avatar';img.alt='';img.addEventListener('load',()=>avatar.replaceWith(img));img.src=artist.photo;}
+ const heading=document.createElement('h2');heading.textContent=artist.name;identity.append(heading);card.append(identity);
+ const links=document.createElement('div');links.className='links';
+ for(const [label,url,color] of [['PayPal',artist.paypal,'#003087'],['Cash App',artist.cashapp,'#006b36'],['Venmo',artist.venmo,'#075e9e'],[artist.otherLabel,artist.other,'#222222']]){
+ if(!url)continue;let parsed;try{parsed=new URL(url);if(parsed.protocol!=='https:')continue;}catch{continue;}
+ const a=document.createElement('a');a.href=parsed.href;a.textContent=label;a.style.backgroundColor=color;a.setAttribute('aria-label',`Support ${artist.name} via ${label}`);links.append(a);
+ }
+ if(links.children.length)card.append(links);else{const p=document.createElement('p');p.className='pending';p.textContent='Payment links coming soon.';card.append(p);}root.append(card);
+}
+</script></body></html>
